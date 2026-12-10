@@ -50,7 +50,7 @@ class HelperappNativeModule : Module() {
     }
 
     Function("openAppSettings") {
-      val ctx = context ?: return@Function
+      val ctx = context ?: return@Function null
       val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
         data = Uri.fromParts("package", ctx.packageName, null)
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -83,7 +83,7 @@ class HelperappNativeModule : Module() {
     }
 
     Function("clearWhatsAppNotifications") {
-      val ctx = context ?: return@Function
+      val ctx = context ?: return@Function null
       HelperappNotificationListener.clear(ctx)
     }
   }
