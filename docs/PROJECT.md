@@ -77,7 +77,7 @@ docs/               this file
 
 Status legend: `[x]` done, `[~]` in progress, `[ ]` not started.
 
-### Phase 1 - Launcher, big tiles, chat and YouTube  `[~]`
+### Phase 1 - Launcher, big tiles, chat and YouTube  `[x]`
 
 - Home: one tile per saved contact, YouTube tile, Messages tile (placeholder).
 - Contacts managed in the Caregiver screen (name, number, optional photo).
@@ -89,32 +89,37 @@ Status legend: `[x]` done, `[~]` in progress, `[ ]` not started.
 
 Acceptance: builds with `npx expo run:android`, `npx tsc --noEmit` passes, works on the M10.
 
-### Phase 2 - One-tap WhatsApp voice / video call (Kotlin)  `[ ]`
+### Phase 2 - One-tap WhatsApp voice / video call (Kotlin)  `[x]`
 
-- Query `ContactsContract.Data` for
-  `vnd.android.cursor.item/vnd.com.whatsapp.voip.call` (voice) or `...video.call` (video)
-  matching the phone number, build `content://com.android.contacts/data/<id>` and start
-  `ACTION_VIEW` with that mimetype, package `com.whatsapp`.
-- Handle: contact not saved/synced, WhatsApp missing, permission denied. Big friendly error,
-  spoken. Fallback: open the chat via `wa.me`.
+- `startWhatsAppCall` in `HelperappNativeModule.kt` queries `ContactsContract.Data` for
+  `vnd.android.cursor.item/vnd.com.whatsapp.voip.call` (voice) or `...video.call` (video),
+  matches the number against the row's DATA columns, and starts `ACTION_VIEW` on
+  `content://com.android.contacts/data/<id>` with package `com.whatsapp`.
+- Handles contact not saved/synced, WhatsApp missing and permission denied with a big
+  spoken error. Falls back to the chat.
+- The number must exist in the phone's Contacts and be synced by WhatsApp.
 
-### Phase 3 - Voice commands  `[ ]`
+### Phase 3 - Voice commands  `[x]`
 
 - expo-speech-recognition (hi-IN / mr-IN / en-IN), big mic button, "tap once, then speak".
-- Fuzzy match on `spokenName`; always confirm before calling.
-- Report latency and offline behaviour on the M10.
+- Keyword intent parser (`src/services/voice.ts`), fuzzy match on `spokenName` and `name`.
+- Always confirms on the call screen before calling.
+- The recognition import is guarded so Expo Go keeps working.
 
-### Phase 4 - Read and reply to messages (Kotlin)  `[ ]`
+### Phase 4 - Read and reply to messages (Kotlin)  `[x]`
 
-- NotificationListenerService captures WhatsApp notifications (sender, text, RemoteInput
-  reply action), persists the last N.
-- Messages screen: large-font list, tap to read aloud with TTS; Reply = dictate, confirm,
-  send through RemoteInput; fallback to `wa.me` prefill.
-- Guide through Notification Access and battery-optimization exclusion.
+- `HelperappNotificationListener` captures WhatsApp notifications (sender, text), stores
+  the last 30 in SharedPreferences and exposes the RemoteInput reply action.
+- Messages screen: large-font list, tap to read aloud with TTS; Reply = dictate, then send
+  through RemoteInput; fallback to `wa.me` prefill.
+- Caregiver guides through Notification Access and battery-optimization exclusion.
 
-### Phase 5 (only if still needed) - AccessibilityService  `[ ]`
+### Phase 5 (only if still needed) - AccessibilityService  `[ ]` deferred
 
-- Only to press "Send" or similar gaps. Optional, fully isolated.
+- Phase 4 sends replies through `RemoteInput`, which is the documented Android mechanism.
+  An AccessibilityService is only needed if a real device shows a gap (for example
+  WhatsApp ignoring the RemoteInput reply). Fully optional and isolated if it becomes
+  necessary.
 
 ## Build and run
 
@@ -131,6 +136,37 @@ bunx expo run:android --variant release          # performance / launcher check
 
 Kotlin, Gradle or manifest changes need a rebuild. JS/UI changes reload instantly.
 The generated `android/` folder is gitignored - never edit it by hand.
+
+### Build an installable APK
+
+```sh
+# Option A: build and install directly on the connected phone
+bunx expo run:android --variant release
+
+# Option B: build the APK only (no phone needed)
+cd android
+.\gradlew.bat assembleRelease        # Windows
+./gradlew assembleRelease           # macOS / Linux
+# -> android/app/build/outputs/apk/release/app-release.apk
+
+# install it
+adb install -r android/app/build/outputs/apk/release/app-release.apk
+```
+
+The Expo template signs release builds with the debug keystore, which is fine for
+sideloading. Without adb, copy the APK to the phone and tap it (allow "install unknown
+apps" for the file manager).
+
+EAS alternative: `bunx eas-cli build -p android --profile preview` (needs an Expo account;
+`eas.json` is in the repo).
+
+### First run on the phone
+
+1. Settings -> Apps -> Default apps -> Home app -> helperapp (or the Caregiver shortcut).
+2. Allow Contacts (for calls) and Microphone (for voice) when asked.
+3. Grant notification access (Caregiver -> Notification access).
+4. Remove battery restrictions for helperapp and WhatsApp (Caregiver checklist).
+5. Save the family numbers in the phone's Contacts app and let WhatsApp sync them.
 
 ## On-device test checklist - Phase 1
 
@@ -152,6 +188,39 @@ The generated `android/` folder is gitignored - never edit it by hand.
 11. Leave helperapp untouched for a minute: the screen stays awake.
 12. Caregiver -> battery settings: allow helperapp (and WhatsApp) without restrictions.
 13. Repeat 2, 4-7 and 9-10 on a release build and check scrolling/animation smoothness.
+
+## On-device test checklist - Phase 2 (calls)
+
+Prerequisite: the person is saved in the phone's Contacts app and visible in WhatsApp
+contacts. Use the installed dev/release build, not Expo Go.
+
+1. Tap a contact tile -> Yes: the WhatsApp call screen for that person opens.
+2. Deny the contacts permission: a big spoken error appears.
+3. Use a number that is not in Contacts: a big error appears and the chat opens.
+4. Press Back during / after the call: helperapp Home is still there.
+5. If the call screen does not open, capture what WhatsApp shows - the lookup lives in
+   `startWhatsAppCall` / `findCallDataId` and is the only place to patch.
+
+## On-device test checklist - Phase 3 (voice)
+
+1. Tap Speak, allow the microphone, say "Call Mangesh": the confirm screen shows Mangesh.
+2. Say "Open YouTube": YouTube opens.
+3. Say "Messages": the Messages screen opens.
+4. Say something unrelated: "I did not understand" is spoken.
+5. Switch language to Hindi / Marathi and repeat (needs a hi-IN / mr-IN speech model).
+6. Note the time between speaking and the confirm screen (latency), and whether it works
+   offline.
+
+## On-device test checklist - Phase 4 (messages)
+
+Prerequisite: notification access granted, battery optimization off, WhatsApp
+notifications enabled.
+
+1. Receive a WhatsApp message while helperapp runs: it appears in Messages.
+2. Tap the message: it is read aloud.
+3. Tap Reply, dictate, Send: the message arrives in WhatsApp.
+4. Clear the notification before replying: the app reports failure and offers WhatsApp.
+5. Deny notification access: Messages explains how to turn it on.
 
 ## Open questions / assumptions
 
