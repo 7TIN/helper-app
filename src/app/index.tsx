@@ -3,6 +3,7 @@ import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BigButton } from '@/components/BigButton';
 import { BigTile } from '@/components/BigTile';
 import { CaregiverCorner } from '@/components/CaregiverCorner';
 import { ContactAvatar } from '@/components/ContactAvatar';
@@ -60,6 +61,14 @@ export default function HomeScreen() {
         {contacts.length === 0 ? (
           <View style={styles.empty}>
             <Text style={styles.emptyText}>{t('home.emptyContacts')}</Text>
+            <BigButton
+              label={t('home.addContacts')}
+              onPress={handleCaregiver}
+              color={colors.primary}
+              minHeight={90}
+              fontSize={28}
+              icon="➕"
+            />
           </View>
         ) : (
           <View style={styles.grid}>
@@ -146,6 +155,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
+    gap: 18,
   },
   emptyText: {
     fontSize: 28,

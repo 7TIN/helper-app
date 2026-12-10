@@ -162,3 +162,6 @@ The generated `android/` folder is gitignored - never edit it by hand.
 - Hindi / Marathi strings were written by the developer and should be reviewed by a native
   speaker before shipping.
 - The app is a launcher, so it needs the HOME intent filter (see `plugins/withLauncher.js`).
+- While the contact list is empty, Home additionally shows a visible "Add contacts" button
+  so the app can be set up. It disappears as soon as one contact exists; the hidden 5
+  second corner stays the caregiver entry point afterwards.
