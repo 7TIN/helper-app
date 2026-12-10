@@ -8,7 +8,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSSpeechRecognitionUsageDescription": "Allow $(PRODUCT_NAME) to use speech recognition.",
+        "NSMicrophoneUsageDescription": "Allow $(PRODUCT_NAME) to use the microphone."
+      }
     },
     "android": {
       "package": "com.helperapp",
@@ -19,7 +23,12 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": ["READ_CONTACTS", "RECORD_AUDIO", "VIBRATE"]
+      "permissions": [
+        "READ_CONTACTS",
+        "RECORD_AUDIO",
+        "VIBRATE",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -28,10 +37,21 @@
       "expo-dev-client",
       "expo-router",
       "expo-speech-recognition",
-      "./plugins/withLauncher"
+      "./plugins/withLauncher",
+      "./plugins/withNotificationListener"
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "6904f8a3-4cc0-4375-b063-d668b85031fe"
+      }
     }
   }
 }
