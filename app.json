@@ -4,25 +4,34 @@
     "slug": "helperapp",
     "version": "1.0.0",
     "orientation": "portrait",
+    "scheme": "helperapp",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
     "android": {
+      "package": "com.helperapp",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": ["READ_CONTACTS", "RECORD_AUDIO", "VIBRATE"]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-speech-recognition"
-    ]
+      "expo-dev-client",
+      "expo-router",
+      "expo-speech-recognition",
+      "./plugins/withLauncher"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }
