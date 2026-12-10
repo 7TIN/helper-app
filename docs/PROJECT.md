@@ -160,6 +160,21 @@ apps" for the file manager).
 EAS alternative: `bunx eas-cli build -p android --profile preview` (needs an Expo account;
 `eas.json` is in the repo).
 
+### Build in GitHub Actions (free)
+
+`.github/workflows/android.yml` runs on every push to `main` (or manually from the Actions
+tab). It installs dependencies, typechecks, lints, runs `expo prebuild`, builds
+`assembleRelease` and uploads the APK as the `helperapp-release-apk` artifact.
+
+1. Push the repository to GitHub (the project rule "never push" applies to agents - the
+   owner pushes).
+2. Open the repo's **Actions** tab -> **Android APK** -> **Run workflow** (or push to main).
+3. When the run finishes, download the APK from the run's **Artifacts** section.
+4. Install it on the phone.
+
+Public repositories get unlimited standard-runner minutes; private repositories use the
+free monthly quota of the GitHub plan.
+
 ### First run on the phone
 
 1. Settings -> Apps -> Default apps -> Home app -> helperapp (or the Caregiver shortcut).
