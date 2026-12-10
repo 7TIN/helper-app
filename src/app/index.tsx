@@ -44,6 +44,11 @@ export default function HomeScreen() {
     router.push('/messages');
   };
 
+  const handleVoice = () => {
+    void tapFeedback();
+    router.push('/voice');
+  };
+
   const handleCaregiver = () => {
     void tapFeedback();
     router.push('/caregiver');
@@ -89,6 +94,15 @@ export default function HomeScreen() {
           </View>
         )}
 
+        <BigButton
+          label={t('home.speak')}
+          onPress={handleVoice}
+          color="#6A1B9A"
+          minHeight={90}
+          fontSize={30}
+          icon="🎤"
+        />
+
         <View style={styles.actions}>
           <BigTile
             label={t('home.youtube')}
@@ -105,6 +119,18 @@ export default function HomeScreen() {
             style={styles.actionTile}
           />
         </View>
+
+        {/* Kept visible once contacts exist so family can keep adding people. */}
+        {contacts.length > 0 ? (
+          <BigButton
+            label={t('home.addContacts')}
+            onPress={handleCaregiver}
+            color="#37474F"
+            minHeight={72}
+            fontSize={24}
+            icon="➕"
+          />
+        ) : null}
       </ScrollView>
 
       <CaregiverCorner onOpen={handleCaregiver} />

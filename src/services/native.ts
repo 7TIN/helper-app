@@ -1,6 +1,12 @@
 import { Linking } from 'react-native';
 
-import HelperappNative from '../../modules/helperapp-native';
+import HelperappNative, {
+  type ReplyResult,
+  type StoredNotification,
+  type WhatsAppCallResult,
+} from '../../modules/helperapp-native';
+
+export type { ReplyResult, StoredNotification, WhatsAppCallResult };
 
 // The native module is missing in Expo Go / web. Every call degrades gracefully
 // so the UI can still be developed.
@@ -55,4 +61,56 @@ export function openAppSettings(): void {
     // fall through to the JS fallback
   }
   void Linking.openSettings();
+}
+
+// ---- WhatsApp calls ----
+
+export async function startWhatsAppCall(
+  phone: string,
+  video: boolean
+): Promise<WhatsAppCallResult | 'no-native'> {
+  if (!HelperappNative) return 'no-native';
+  try {
+    return await HelperappNative.startWhatsAppCall(phone, video);
+  } catch {
+    return 'failed';
+  }
+}
+
+// ---- WhatsApp notifications ----
+
+export function hasNotificationAccess(): boolean {
+  try {
+    return HelperappNative?.hasNotificationAccess() ?? false;
+  } catch {
+    return false;
+  }
+}
+
+export async function getWhatsAppNotifications(): Promise<StoredNotification[]> {
+  try {
+    return (await HelperappNative?.getWhatsAppNotifications()) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export async function replyToNotification(
+  key: string,
+  message: string
+): Promise<ReplyResult | 'no-native'> {
+  if (!HelperappNative) return 'no-native';
+  try {
+    return await HelperappNative.replyToNotification(key, message);
+  } catch {
+    return 'failed';
+  }
+}
+
+export function clearWhatsAppNotifications(): void {
+  try {
+    HelperappNative?.clearWhatsAppNotifications();
+  } catch {
+    // ignore
+  }
 }

@@ -18,6 +18,7 @@ import { ContactAvatar } from '@/components/ContactAvatar';
 import { useContacts } from '@/hooks/useContacts';
 import { LANGUAGE_LABEL_KEYS, LANGUAGES, useI18n } from '@/i18n';
 import {
+  hasNotificationAccess,
   isDefaultLauncher,
   isIgnoringBatteryOptimizations,
   openAppSettings,
@@ -49,11 +50,13 @@ export default function CaregiverScreen() {
 
   const [isHome, setIsHome] = useState(false);
   const [batteryFree, setBatteryFree] = useState(false);
+  const [notificationAccess, setNotificationAccess] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       setIsHome(isDefaultLauncher());
       setBatteryFree(isIgnoringBatteryOptimizations());
+      setNotificationAccess(hasNotificationAccess());
     }, [])
   );
 
@@ -337,6 +340,11 @@ export default function CaregiverScreen() {
 
         <Section title={t('caregiver.notifications')}>
           <Text style={styles.body}>{t('caregiver.notificationsNote')}</Text>
+          <Text style={[styles.body, notificationAccess ? styles.good : styles.bad]}>
+            {notificationAccess
+              ? t('caregiver.notificationsGranted')
+              : t('caregiver.notificationsDenied')}
+          </Text>
           <BigButton
             label={t('caregiver.openNotificationAccess')}
             onPress={openNotificationAccessSettings}

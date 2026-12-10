@@ -8,17 +8,18 @@ import { ContactAvatar } from '@/components/ContactAvatar';
 import { ttsLocale, useI18n } from '@/i18n';
 import { strongFeedback, tapFeedback } from '@/services/haptics';
 import { speak } from '@/services/speech';
-import { callContact } from '@/services/whatsapp';
+import { callContact, openChat } from '@/services/whatsapp';
 import { findContact } from '@/storage/contacts';
 import { colors, spacing } from '@/theme';
 import type { Contact } from '@/types';
 
 export default function ConfirmCallScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ id?: string }>();
+  const params = useLocalSearchParams<{ id?: string; video?: string }>();
   const { t, language } = useI18n();
 
   const id = typeof params.id === 'string' ? params.id : undefined;
+  const video = params.video === '1';
 
   const [contact, setContact] = useState<Contact | null>(null);
   const [loaded, setLoaded] = useState(!id);
@@ -59,17 +60,35 @@ export default function ConfirmCallScreen() {
     setError(null);
     void strongFeedback();
     speak(t('confirm.calling', { name: contact.spokenName || contact.name }), ttsLocale[language]);
-    try {
-      await callContact(contact.phoneE164);
-      if (router.canGoBack()) {
-        router.back();
-      }
-    } catch {
-      setBusy(false);
-      const message = t('confirm.openFailed');
+
+    const result = await callContact(contact.phoneE164, video);
+
+    if (result === 'started' || result === 'fallback-chat') {
+      if (router.canGoBack()) router.back();
+      return;
+    }
+
+    if (result === 'contact-not-found' || result === 'failed') {
+      const message = t(
+        result === 'contact-not-found' ? 'confirm.contactNotFound' : 'confirm.callFailed'
+      );
       setError(message);
       speak(message, ttsLocale[language]);
+      try {
+        await openChat(contact.phoneE164);
+        if (router.canGoBack()) router.back();
+      } catch {
+        setBusy(false);
+      }
+      return;
     }
+
+    setBusy(false);
+    const message = t(
+      result === 'permission-denied' ? 'confirm.permissionDenied' : 'confirm.whatsappMissing'
+    );
+    setError(message);
+    speak(message, ttsLocale[language]);
   };
 
   if (loaded && !contact) {
@@ -98,7 +117,7 @@ export default function ConfirmCallScreen() {
 
       <View style={styles.buttons}>
         <BigButton
-          label={t('confirm.yes')}
+          label={video ? t('confirm.yesVideo') : t('confirm.yes')}
           onPress={() => void handleYes()}
           color={colors.yes}
           minHeight={160}
