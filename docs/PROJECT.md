@@ -116,6 +116,43 @@ Acceptance: builds with `npx expo run:android`, `npx tsc --noEmit` passes, works
 
 - Only to press "Send" or similar gaps. Optional, fully isolated.
 
+## Build and run
+
+Prerequisites: Android SDK + platform tools (`adb`), a phone with USB debugging, and
+Node.js 22.13+ / bun.
+
+```sh
+bun install
+bunx expo prebuild --platform android --clean    # regenerates android/ from app.json + plugins
+bunx expo run:android                           # debug dev build on the phone
+bunx expo start                                 # JS/UI reloads after the first native build
+bunx expo run:android --variant release          # performance / launcher check
+```
+
+Kotlin, Gradle or manifest changes need a rebuild. JS/UI changes reload instantly.
+The generated `android/` folder is gitignored - never edit it by hand.
+
+## On-device test checklist - Phase 1
+
+1. Install the build and open helperapp.
+2. Home shows the YouTube and Messages tiles (and the "no contacts" card at first).
+3. Long-press the bottom-right corner for 5 seconds: Caregiver opens.
+4. Caregiver: add a contact (name, number, optional photo). Go back: the contact tile
+   appears on Home with its photo or big initial.
+5. Tap the contact tile: the confirm screen speaks "Call <name>?". Yes opens the WhatsApp
+   chat for that number (Phase 1 stand-in for the call), No returns Home.
+6. Tap YouTube: the YouTube app opens. Back returns to helperapp Home.
+7. Tap Messages: the placeholder opens. Back returns Home.
+8. Caregiver -> "Set helperapp as Home app": pick helperapp. Press the Home button:
+   helperapp appears.
+9. Open WhatsApp and YouTube, then press Home / Back: helperapp resumes instantly and
+   keeps its state (singleTask).
+10. Change language to Hindi and Marathi: every screen updates. TTS may stay English if
+    the phone has no Hindi/Marathi voice installed.
+11. Leave helperapp untouched for a minute: the screen stays awake.
+12. Caregiver -> battery settings: allow helperapp (and WhatsApp) without restrictions.
+13. Repeat 2, 4-7 and 9-10 on a release build and check scrolling/animation smoothness.
+
 ## Open questions / assumptions
 
 - WhatsApp call intents are undocumented and may change with WhatsApp updates. Phase 2

@@ -1,0 +1,150 @@
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { BigButton } from '@/components/BigButton';
+import { ContactAvatar } from '@/components/ContactAvatar';
+import { ttsLocale, useI18n } from '@/i18n';
+import { strongFeedback, tapFeedback } from '@/services/haptics';
+import { speak } from '@/services/speech';
+import { callContact } from '@/services/whatsapp';
+import { findContact } from '@/storage/contacts';
+import { colors, spacing } from '@/theme';
+import type { Contact } from '@/types';
+
+export default function ConfirmCallScreen() {
+  const router = useRouter();
+  const params = useLocalSearchParams<{ id?: string }>();
+  const { t, language } = useI18n();
+
+  const id = typeof params.id === 'string' ? params.id : undefined;
+
+  const [contact, setContact] = useState<Contact | null>(null);
+  const [loaded, setLoaded] = useState(!id);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!id) return;
+    let active = true;
+    void findContact(id).then((found) => {
+      if (active) {
+        setContact(found);
+        setLoaded(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  useEffect(() => {
+    if (!contact) return;
+    speak(t('confirm.title', { name: contact.spokenName || contact.name }), ttsLocale[language]);
+  }, [contact, language, t]);
+
+  const goBack = () => {
+    void tapFeedback();
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  };
+
+  const handleYes = async () => {
+    if (!contact || busy) return;
+    setBusy(true);
+    setError(null);
+    void strongFeedback();
+    speak(t('confirm.calling', { name: contact.spokenName || contact.name }), ttsLocale[language]);
+    try {
+      await callContact(contact.phoneE164);
+      if (router.canGoBack()) {
+        router.back();
+      }
+    } catch {
+      setBusy(false);
+      const message = t('confirm.openFailed');
+      setError(message);
+      speak(message, ttsLocale[language]);
+    }
+  };
+
+  if (loaded && !contact) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.center}>
+          <Text style={styles.question}>{t('confirm.notFound')}</Text>
+        </View>
+        <BigButton label={t('common.back')} onPress={goBack} color={colors.no} minHeight={120} />
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <View style={styles.center}>
+        {contact ? (
+          <ContactAvatar name={contact.name} photoUri={contact.photoUri} size={120} />
+        ) : null}
+        <Text style={styles.name}>{contact?.name ?? ''}</Text>
+        <Text style={styles.question}>
+          {contact ? t('confirm.title', { name: contact.name }) : ''}
+        </Text>
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+      </View>
+
+      <View style={styles.buttons}>
+        <BigButton
+          label={t('confirm.yes')}
+          onPress={() => void handleYes()}
+          color={colors.yes}
+          minHeight={160}
+          icon="📞"
+          disabled={busy}
+        />
+        <BigButton label={t('confirm.no')} onPress={goBack} color={colors.no} minHeight={120} />
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: colors.background,
+    padding: spacing.screen,
+    gap: spacing.gap,
+  },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 18,
+  },
+  name: {
+    fontSize: 42,
+    fontWeight: '900',
+    color: colors.text,
+    textAlign: 'center',
+  },
+  question: {
+    fontSize: 32,
+    fontWeight: '800',
+    color: colors.text,
+    textAlign: 'center',
+    lineHeight: 42,
+  },
+  error: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: colors.danger,
+    textAlign: 'center',
+    lineHeight: 32,
+  },
+  buttons: {
+    gap: spacing.gap,
+  },
+});
