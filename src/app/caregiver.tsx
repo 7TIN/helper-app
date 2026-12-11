@@ -18,6 +18,7 @@ import { ContactAvatar } from '@/components/ContactAvatar';
 import { useContacts } from '@/hooks/useContacts';
 import { LANGUAGE_LABEL_KEYS, LANGUAGES, useI18n } from '@/i18n';
 import {
+  diagnoseWhatsAppCall,
   hasNotificationAccess,
   isDefaultLauncher,
   isIgnoringBatteryOptimizations,
@@ -146,6 +147,28 @@ export default function CaregiverScreen() {
     ]);
   };
 
+  const checkCall = async (contact: Contact) => {
+    const diagnostics = await diagnoseWhatsAppCall(contact.phoneE164);
+    if (!diagnostics) {
+      Alert.alert(contact.name, 'Native module not available (Expo Go?).');
+      return;
+    }
+    const yesNo = (value: boolean | undefined) => (value ? 'yes' : 'no');
+    Alert.alert(
+      contact.name,
+      [
+        `permission: ${yesNo(diagnostics.permissionGranted)}`,
+        `WhatsApp installed: ${yesNo(diagnostics.whatsappInstalled)}`,
+        `digits stored: ${diagnostics.numberDigits ?? '?'}`,
+        `phone contact matches: ${diagnostics.phoneContactMatches ?? '?'}`,
+        `WhatsApp voice rows: ${diagnostics.voiceRows ?? '?'}`,
+        `WhatsApp video rows: ${diagnostics.videoRows ?? '?'}`,
+        `voice match: ${yesNo(diagnostics.voiceMatch)}`,
+        `video match: ${yesNo(diagnostics.videoMatch)}`,
+      ].join('\n')
+    );
+  };
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
       <ScrollView
@@ -175,6 +198,13 @@ export default function CaregiverScreen() {
                     onPress={() => openEdit(contact)}
                   >
                     <Text style={styles.smallButtonText}>{t('common.edit')}</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    style={styles.smallButton}
+                    onPress={() => void checkCall(contact)}
+                  >
+                    <Text style={styles.smallButtonText}>{t('caregiver.checkCall')}</Text>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
@@ -456,6 +486,7 @@ const styles = StyleSheet.create({
   },
   contactActions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'flex-end',
     gap: 8,
   },

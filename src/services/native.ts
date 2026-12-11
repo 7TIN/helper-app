@@ -3,10 +3,11 @@ import { Linking } from 'react-native';
 import HelperappNative, {
   type ReplyResult,
   type StoredNotification,
+  type WhatsAppCallDiagnostics,
   type WhatsAppCallResult,
 } from '../../modules/helperapp-native';
 
-export type { ReplyResult, StoredNotification, WhatsAppCallResult };
+export type { ReplyResult, StoredNotification, WhatsAppCallResult, WhatsAppCallDiagnostics };
 
 // The native module is missing in Expo Go / web. Every call degrades gracefully
 // so the UI can still be developed.
@@ -74,6 +75,17 @@ export async function startWhatsAppCall(
     return await HelperappNative.startWhatsAppCall(phone, video);
   } catch {
     return 'failed';
+  }
+}
+
+export async function diagnoseWhatsAppCall(
+  phone: string
+): Promise<WhatsAppCallDiagnostics | null> {
+  if (!HelperappNative) return null;
+  try {
+    return await HelperappNative.diagnoseWhatsAppCall(phone);
+  } catch {
+    return null;
   }
 }
 

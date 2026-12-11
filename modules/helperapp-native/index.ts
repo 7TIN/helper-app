@@ -17,6 +17,18 @@ export type StoredNotification = {
 
 export type ReplyResult = 'sent' | 'not-found' | 'no-reply-action' | 'failed' | 'no-service';
 
+export type WhatsAppCallDiagnostics = {
+  permissionGranted: boolean;
+  whatsappInstalled: boolean;
+  numberDigits: number;
+  phoneContactMatches?: number;
+  voiceRows?: number;
+  videoRows?: number;
+  voiceMatch?: boolean;
+  videoMatch?: boolean;
+  error?: string;
+};
+
 export type HelperappNativeModule = {
   /** True when helperapp is the system Home app. */
   isDefaultLauncher(): boolean;
@@ -29,6 +41,8 @@ export type HelperappNativeModule = {
 
   /** Starts a WhatsApp voice/video call for a number saved in Contacts. */
   startWhatsAppCall(phone: string, video: boolean): Promise<WhatsAppCallResult>;
+  /** Technical summary for debugging a failed call. */
+  diagnoseWhatsAppCall(phone: string): Promise<WhatsAppCallDiagnostics>;
 
   hasNotificationAccess(): boolean;
   getWhatsAppNotifications(): Promise<StoredNotification[]>;

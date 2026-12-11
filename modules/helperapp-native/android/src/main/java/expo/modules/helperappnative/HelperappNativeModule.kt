@@ -64,6 +64,11 @@ class HelperappNativeModule : Module() {
       startWhatsAppCall(phone, video)
     }
 
+    /** Technical summary for the Caregiver screen when a call does not start. */
+    AsyncFunction("diagnoseWhatsAppCall") { phone: String ->
+      diagnoseWhatsAppCall(phone)
+    }
+
     // ---- Phase 4: WhatsApp notifications ----
 
     Function("hasNotificationAccess") {
@@ -131,13 +136,16 @@ class HelperappNativeModule : Module() {
   }
 
   /**
-   * Matches the phone number against the string columns of WhatsApp's call
-   * data rows. We scan all DATA columns instead of assuming one, because the
-   * column that holds the number is undocumented and differs between versions.
+   * Matches the phone number against WhatsApp's call data rows.
+   *
+   * Two independent strategies, because the layout is undocumented:
+   * 1. the number appears in one of the row's DATA columns (often a JID), or
+   * 2. the row belongs to the same aggregated contact as the phone number.
    */
   private fun findCallDataId(ctx: Context, phone: String, mimeType: String): Long? {
     val target = phone.filter { it.isDigit() }.takeLast(10)
     if (target.length < 7) return null
+    val contactIds = findPhoneContactIds(ctx, target)
 
     ctx.contentResolver.query(
       ContactsContract.Data.CONTENT_URI,
@@ -147,16 +155,78 @@ class HelperappNativeModule : Module() {
       null
     )?.use { cursor ->
       val idColumn = cursor.getColumnIndexOrThrow(ContactsContract.Data._ID)
+      val contactIdColumn = cursor.getColumnIndexOrThrow(ContactsContract.Data.CONTACT_ID)
       while (cursor.moveToNext()) {
         val dataId = cursor.getLong(idColumn)
+        if (cursor.getLong(contactIdColumn) in contactIds) return dataId
         for (column in 0 until cursor.columnCount) {
-          if (column == idColumn) continue
+          if (column == idColumn || column == contactIdColumn) continue
           val digits = cursor.getString(column)?.filter { it.isDigit() } ?: continue
           if (digits.contains(target)) return dataId
         }
       }
     }
     return null
+  }
+
+  /** Contact IDs whose phone number matches (full number and last 10 digits). */
+  private fun findPhoneContactIds(ctx: Context, digits: String): Set<Long> {
+    val ids = HashSet<Long>()
+    val candidates = linkedSetOf(digits, digits.takeLast(10))
+    for (candidate in candidates) {
+      val uri = Uri.withAppendedPath(
+        ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+        Uri.encode(candidate)
+      )
+      ctx.contentResolver.query(
+        uri,
+        arrayOf(ContactsContract.PhoneLookup._ID),
+        null,
+        null,
+        null
+      )?.use { cursor ->
+        while (cursor.moveToNext()) {
+          ids.add(cursor.getLong(0))
+        }
+      }
+    }
+    return ids
+  }
+
+  private fun diagnoseWhatsAppCall(phone: String): Map<String, Any> {
+    val ctx = context ?: return mapOf("error" to "no-context")
+    val target = phone.filter { it.isDigit() }.takeLast(10)
+    val permission = ctx.checkSelfPermission(Manifest.permission.READ_CONTACTS) ==
+      PackageManager.PERMISSION_GRANTED
+
+    val result = mutableMapOf<String, Any>(
+      "permissionGranted" to permission,
+      "whatsappInstalled" to isPackageInstalled(ctx, WHATSAPP_PACKAGE),
+      "numberDigits" to target.length
+    )
+
+    if (permission) {
+      result["phoneContactMatches"] = findPhoneContactIds(ctx, target).size
+      result["voiceRows"] = countCallRows(ctx, VOICE_CALL_MIME_TYPE)
+      result["videoRows"] = countCallRows(ctx, VIDEO_CALL_MIME_TYPE)
+      result["voiceMatch"] = findCallDataId(ctx, phone, VOICE_CALL_MIME_TYPE) != null
+      result["videoMatch"] = findCallDataId(ctx, phone, VIDEO_CALL_MIME_TYPE) != null
+    }
+
+    return result
+  }
+
+  private fun countCallRows(ctx: Context, mimeType: String): Int {
+    ctx.contentResolver.query(
+      ContactsContract.Data.CONTENT_URI,
+      arrayOf(ContactsContract.Data._ID),
+      "${ContactsContract.Data.MIMETYPE} = ?",
+      arrayOf(mimeType),
+      null
+    )?.use { cursor ->
+      return cursor.count
+    }
+    return 0
   }
 
   @Suppress("DEPRECATION")
@@ -181,6 +251,7 @@ class HelperappNativeModule : Module() {
 
     val CALL_DATA_PROJECTION = arrayOf(
       ContactsContract.Data._ID,
+      ContactsContract.Data.CONTACT_ID,
       ContactsContract.Data.DATA1,
       ContactsContract.Data.DATA2,
       ContactsContract.Data.DATA3,
