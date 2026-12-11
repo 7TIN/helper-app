@@ -7,6 +7,7 @@ import { BigButton } from '@/components/BigButton';
 import { ContactAvatar } from '@/components/ContactAvatar';
 import { ttsLocale, useI18n } from '@/i18n';
 import { strongFeedback, tapFeedback } from '@/services/haptics';
+import { openAppSettings } from '@/services/native';
 import { speak } from '@/services/speech';
 import { callContact, openChat } from '@/services/whatsapp';
 import { findContact } from '@/storage/contacts';
@@ -25,6 +26,7 @@ export default function ConfirmCallScreen() {
   const [loaded, setLoaded] = useState(!id);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [permissionBlocked, setPermissionBlocked] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -58,6 +60,7 @@ export default function ConfirmCallScreen() {
     if (!contact || busy) return;
     setBusy(true);
     setError(null);
+    setPermissionBlocked(false);
     void strongFeedback();
     speak(t('confirm.calling', { name: contact.spokenName || contact.name }), ttsLocale[language]);
 
@@ -88,6 +91,7 @@ export default function ConfirmCallScreen() {
       result === 'permission-denied' ? 'confirm.permissionDenied' : 'confirm.whatsappMissing'
     );
     setError(message);
+    setPermissionBlocked(result === 'permission-denied');
     speak(message, ttsLocale[language]);
   };
 
@@ -116,6 +120,15 @@ export default function ConfirmCallScreen() {
       </View>
 
       <View style={styles.buttons}>
+        {permissionBlocked ? (
+          <BigButton
+            label={t('confirm.openSettings')}
+            onPress={openAppSettings}
+            color="#0D47A1"
+            minHeight={100}
+            fontSize={28}
+          />
+        ) : null}
         <BigButton
           label={video ? t('confirm.yesVideo') : t('confirm.yes')}
           onPress={() => void handleYes()}

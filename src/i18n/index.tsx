@@ -45,6 +45,7 @@ const en = {
   'confirm.callFailed': 'Could not start the call. Opening chat.',
   'confirm.contactNotFound': 'This number is not in WhatsApp contacts. Opening chat.',
   'confirm.permissionDenied': 'Contacts permission is needed to call on WhatsApp.',
+  'confirm.openSettings': 'Open settings',
   'confirm.whatsappMissing': 'WhatsApp is not installed. Please ask family for help.',
   'confirm.notFound': 'This contact was not found.',
 
@@ -141,6 +142,7 @@ const hi: Record<StringKey, string> = {
   'confirm.callFailed': 'कॉल नहीं हो पाई। चैट खोल रहे हैं।',
   'confirm.contactNotFound': 'यह नंबर व्हाट्सऐप संपर्क में नहीं है। चैट खोल रहे हैं।',
   'confirm.permissionDenied': 'व्हाट्सऐप पर कॉल करने के लिए संपर्क की अनुमति चाहिए।',
+  'confirm.openSettings': 'सेटिंग खोलें',
   'confirm.whatsappMissing': 'व्हाट्सऐप नहीं है। परिवार से मदद लें।',
   'confirm.notFound': 'यह संपर्क नहीं मिला।',
 
@@ -235,6 +237,7 @@ const mr: Record<StringKey, string> = {
   'confirm.callFailed': 'कॉल झाला नाही. चॅट उघडत आहे.',
   'confirm.contactNotFound': 'हा नंबर व्हॉट्सॅप संपर्कात नाही. चॅट उघडत आहे.',
   'confirm.permissionDenied': 'व्हॉट्सॅपवर कॉल करण्यासाठी संपर्काची परवानगी हवी.',
+  'confirm.openSettings': 'सेटिंग उघडा',
   'confirm.whatsappMissing': 'व्हॉट्सॅप नाही. कुटुंबाकडून मदत घ्या.',
   'confirm.notFound': 'हा संपर्क सापडला नाही.',
 
