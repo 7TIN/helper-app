@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
+import { radius } from '@/theme';
+
 type BigButtonProps = {
   label: string;
   onPress: () => void;
@@ -28,12 +30,13 @@ export function BigButton({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
+      android_ripple={{ color: 'rgba(255,255,255,0.18)' }}
       style={({ pressed }) => [
         styles.button,
         {
           backgroundColor: color,
           minHeight,
-          opacity: disabled ? 0.45 : pressed ? 0.75 : 1,
+          opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
         },
       ]}
     >
@@ -48,11 +51,17 @@ export function BigButton({
 const styles = StyleSheet.create({
   button: {
     width: '100%',
-    borderRadius: 26,
+    borderRadius: radius.button,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 18,
     paddingVertical: 14,
+    overflow: 'hidden',
+    elevation: 3,
+    shadowColor: '#000000',
+    shadowOpacity: 0.16,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 2 },
   },
   label: {
     fontWeight: '900',

@@ -54,6 +54,11 @@ export default function HomeScreen() {
     router.push('/caregiver');
   };
 
+  const handleContacts = () => {
+    void tapFeedback();
+    router.push('/contacts');
+  };
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
       <ScrollView
@@ -63,12 +68,15 @@ export default function HomeScreen() {
         scrollEnabled={contacts.length > 6}
         showsVerticalScrollIndicator={false}
       >
+        <Text style={styles.greeting}>{t('home.greeting')} 👋</Text>
+
         {contacts.length === 0 ? (
           <View style={styles.empty}>
+            <Text style={styles.emptyIcon}>👤</Text>
             <Text style={styles.emptyText}>{t('home.emptyContacts')}</Text>
             <BigButton
               label={t('home.addContacts')}
-              onPress={handleCaregiver}
+              onPress={handleContacts}
               color={colors.primary}
               minHeight={90}
               fontSize={28}
@@ -124,7 +132,7 @@ export default function HomeScreen() {
         {contacts.length > 0 ? (
           <BigButton
             label={t('home.addContacts')}
-            onPress={handleCaregiver}
+            onPress={handleContacts}
             color="#37474F"
             minHeight={72}
             fontSize={24}
@@ -147,6 +155,12 @@ const styles = StyleSheet.create({
     padding: spacing.screen,
     paddingBottom: 64,
     gap: spacing.gap,
+  },
+  greeting: {
+    fontSize: 30,
+    fontWeight: '900',
+    color: colors.text,
+    marginTop: 2,
   },
   grid: {
     flexDirection: 'row',
@@ -189,5 +203,8 @@ const styles = StyleSheet.create({
     color: colors.text,
     textAlign: 'center',
     lineHeight: 36,
+  },
+  emptyIcon: {
+    fontSize: 56,
   },
 });

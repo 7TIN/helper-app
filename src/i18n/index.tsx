@@ -31,6 +31,7 @@ const en = {
 
   'home.emptyContacts': 'No contacts yet. Ask family to add them.',
   'home.addContacts': 'Add contacts',
+  'home.greeting': 'Hello',
   'home.speak': 'Speak',
   'home.call': 'Call',
   'home.youtube': 'YouTube',
@@ -128,6 +129,7 @@ const hi: Record<StringKey, string> = {
 
   'home.emptyContacts': 'अभी कोई संपर्क नहीं। परिवार से जोड़ने को कहें।',
   'home.addContacts': 'संपर्क जोड़ें',
+  'home.greeting': 'नमस्ते',
   'home.speak': 'बोलें',
   'home.call': 'कॉल',
   'home.youtube': 'यूट्यूब',
@@ -223,6 +225,7 @@ const mr: Record<StringKey, string> = {
 
   'home.emptyContacts': 'अजून संपर्क नाही. कुटुंबाला जोडायला सांगा.',
   'home.addContacts': 'संपर्क जोडा',
+  'home.greeting': 'नमस्कार',
   'home.speak': 'बोला',
   'home.call': 'कॉल',
   'home.youtube': 'यूट्यूब',

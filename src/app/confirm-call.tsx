@@ -9,7 +9,7 @@ import { ttsLocale, useI18n } from '@/i18n';
 import { strongFeedback, tapFeedback } from '@/services/haptics';
 import { openAppSettings } from '@/services/native';
 import { speak } from '@/services/speech';
-import { callContact, openChat } from '@/services/whatsapp';
+import { callContact, formatPhone, openChat } from '@/services/whatsapp';
 import { findContact } from '@/storage/contacts';
 import { colors, spacing } from '@/theme';
 import type { Contact } from '@/types';
@@ -109,10 +109,13 @@ export default function ConfirmCallScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.center}>
-        {contact ? (
-          <ContactAvatar name={contact.name} photoUri={contact.photoUri} size={120} />
-        ) : null}
-        <Text style={styles.name}>{contact?.name ?? ''}</Text>
+        <View style={styles.personCard}>
+          {contact ? (
+            <ContactAvatar name={contact.name} photoUri={contact.photoUri} size={120} />
+          ) : null}
+          <Text style={styles.name}>{contact?.name ?? ''}</Text>
+          {contact ? <Text style={styles.phone}>{formatPhone(contact.phoneE164)}</Text> : null}
+        </View>
         <Text style={styles.question}>
           {contact ? t('confirm.title', { name: contact.name }) : ''}
         </Text>
@@ -156,11 +159,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 18,
   },
+  personCard: {
+    width: '100%',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.card,
+    borderRadius: 24,
+    borderWidth: 2,
+    borderColor: '#E8DFCC',
+    padding: 20,
+    elevation: 2,
+  },
   name: {
     fontSize: 42,
     fontWeight: '900',
     color: colors.text,
     textAlign: 'center',
+  },
+  phone: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: colors.mutedText,
   },
   question: {
     fontSize: 32,

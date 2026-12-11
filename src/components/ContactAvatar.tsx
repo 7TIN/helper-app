@@ -1,12 +1,14 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 
+import { contactTileColor } from '@/config/tiles';
+
 type ContactAvatarProps = {
   name: string;
   photoUri?: string;
   size?: number;
 };
 
-/** Photo when available, otherwise a big initial. */
+/** Photo when available, otherwise a big high-contrast initial. */
 export function ContactAvatar({ name, photoUri, size = 64 }: ContactAvatarProps) {
   if (photoUri) {
     return (
@@ -23,7 +25,12 @@ export function ContactAvatar({ name, photoUri, size = 64 }: ContactAvatarProps)
     <View
       style={[
         styles.fallback,
-        { width: size, height: size, borderRadius: size / 2 },
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: contactTileColor(name),
+        },
       ]}
     >
       <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: size * 0.48 }}>{initial}</Text>
@@ -33,7 +40,6 @@ export function ContactAvatar({ name, photoUri, size = 64 }: ContactAvatarProps)
 
 const styles = StyleSheet.create({
   fallback: {
-    backgroundColor: 'rgba(255,255,255,0.28)',
     alignItems: 'center',
     justifyContent: 'center',
   },

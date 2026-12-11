@@ -62,7 +62,8 @@ Keep both ABIs, keep the dependency list small, avoid heavy animation libraries.
 ## Repository layout
 
 ```
-src/app/            Expo Router screens: index (Home), confirm-call, messages, caregiver
+src/app/            Expo Router screens: index (Home), confirm-call, contacts,
+                    caregiver (settings), messages, reply, voice
 src/components/     BigTile, BigButton, ContactAvatar, CaregiverCorner
 src/config/         tiles.ts (home tiles), theme.ts
 src/i18n/           all UI strings + language provider (en / hi / mr)
@@ -80,7 +81,7 @@ Status legend: `[x]` done, `[~]` in progress, `[ ]` not started.
 ### Phase 1 - Launcher, big tiles, chat and YouTube  `[x]`
 
 - Home: one tile per saved contact, YouTube tile, Messages tile (placeholder).
-- Contacts managed in the Caregiver screen (name, number, optional photo).
+- Contacts managed on the Contacts screen (name, number, optional photo).
 - YouTube tile opens the app through an intent, falls back to the https link.
 - "Open chat" through a `wa.me` link.
 - Caregiver escape hatch, i18n scaffold, keep-awake, haptics, TTS confirmation.
@@ -247,5 +248,5 @@ notifications enabled.
   speaker before shipping.
 - The app is a launcher, so it needs the HOME intent filter (see `plugins/withLauncher.js`).
 - While the contact list is empty, Home additionally shows a visible "Add contacts" button
-  so the app can be set up. It disappears as soon as one contact exists; the hidden 5
-  second corner stays the caregiver entry point afterwards.
+  so the app can be set up. It stays visible once contacts exist and opens the Contacts
+  screen; the hidden 5 second corner opens the Caregiver settings.

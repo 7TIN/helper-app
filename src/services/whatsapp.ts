@@ -33,6 +33,15 @@ export async function openChat(phone: string, text?: string): Promise<void> {
   await Linking.openURL(`https://wa.me/${digits}${query}`);
 }
 
+/** +91 98765 43210 for Indian numbers, otherwise +<digits>. */
+export function formatPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  return `+${digits}`;
+}
+
 /** Opens WhatsApp's contact picker with a pre-filled message. */
 export async function openChatWithText(text: string, phone?: string): Promise<void> {
   const digits = phone ? normalizePhone(phone) : '';

@@ -4,6 +4,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BigButton } from '@/components/BigButton';
+import { contactTileColor } from '@/config/tiles';
 import { ttsLocale, useI18n } from '@/i18n';
 import { tapFeedback } from '@/services/haptics';
 import {
@@ -97,18 +98,35 @@ export default function MessagesScreen() {
             keyExtractor={(item) => item.key}
             contentContainerStyle={styles.list}
             showsVerticalScrollIndicator={false}
-            renderItem={({ item }) => (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => readAloud(item)}
-                style={[styles.card, item.key === selectedKey && styles.cardSelected]}
-              >
-                <Text style={styles.sender}>{item.sender}</Text>
-                <Text style={styles.messageText} numberOfLines={4}>
-                  {item.text}
-                </Text>
-              </Pressable>
-            )}
+            renderItem={({ item }) => {
+              const accent = contactTileColor(item.sender);
+              return (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => readAloud(item)}
+                  style={[
+                    styles.card,
+                    { borderLeftColor: accent },
+                    item.key === selectedKey && styles.cardSelected,
+                  ]}
+                >
+                  <View style={styles.cardHeader}>
+                    <View style={[styles.avatar, { backgroundColor: accent }]}>
+                      <Text style={styles.avatarText}>
+                        {item.sender.trim().charAt(0).toUpperCase() || '?'}
+                      </Text>
+                    </View>
+                    <Text style={styles.sender} numberOfLines={1}>
+                      {item.sender}
+                    </Text>
+                    <Text style={styles.time}>{formatTime(item.postedAt)}</Text>
+                  </View>
+                  <Text style={styles.messageText} numberOfLines={4}>
+                    {item.text}
+                  </Text>
+                </Pressable>
+              );
+            }}
           />
 
           {selected ? (
@@ -176,18 +194,44 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: 20,
     borderWidth: 3,
+    borderLeftWidth: 8,
     borderColor: '#DDD5C6',
     padding: 16,
-    gap: 6,
+    gap: 10,
   },
   cardSelected: {
-    borderColor: colors.primary,
     backgroundColor: '#F1F8E9',
+    borderTopColor: colors.primary,
+    borderRightColor: colors.primary,
+    borderBottomColor: colors.primary,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: {
+    color: '#FFFFFF',
+    fontWeight: '900',
+    fontSize: 22,
   },
   sender: {
-    fontSize: 30,
+    flex: 1,
+    fontSize: 28,
     fontWeight: '900',
     color: colors.text,
+  },
+  time: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: colors.mutedText,
   },
   messageText: {
     fontSize: 24,
@@ -199,3 +243,12 @@ const styles = StyleSheet.create({
     gap: 10,
   },
 });
+
+/** 12-hour clock without relying on Intl. */
+function formatTime(timestamp: number): string {
+  const date = new Date(timestamp);
+  const hours = date.getHours();
+  const hour12 = hours % 12 || 12;
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${hour12}:${minutes} ${hours >= 12 ? 'PM' : 'AM'}`;
+}

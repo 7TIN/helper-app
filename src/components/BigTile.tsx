@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { radius } from '@/theme';
+
 type BigTileProps = {
   label: string;
   onPress: () => void;
@@ -28,9 +30,10 @@ export function BigTile({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
+      android_ripple={{ color: 'rgba(255,255,255,0.18)' }}
       style={({ pressed }) => [
         styles.tile,
-        { backgroundColor: color, minHeight, opacity: pressed ? 0.75 : 1 },
+        { backgroundColor: color, minHeight, opacity: pressed ? 0.85 : 1 },
         style,
       ]}
     >
@@ -48,18 +51,24 @@ export function BigTile({
 
 const styles = StyleSheet.create({
   tile: {
-    borderRadius: 26,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    borderRadius: radius.tile,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
     justifyContent: 'space-between',
     gap: 8,
+    overflow: 'hidden',
+    elevation: 4,
+    shadowColor: '#000000',
+    shadowOpacity: 0.18,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
   },
   top: {
     minHeight: 64,
     justifyContent: 'center',
   },
   icon: {
-    fontSize: 52,
+    fontSize: 54,
   },
   label: {
     color: '#FFFFFF',
